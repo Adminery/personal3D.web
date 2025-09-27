@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erfan's Ultimate 3D Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{background:#000;color:#00fff7;font-family:'Poppins',sans-serif;scroll-behavior:smooth;overflow-x:hidden;}
+    section{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;scroll-snap-align:start;padding:40px;opacity:0;transform:translateY(50px);transition:all 1s ease;}
+    section.visible{opacity:1;transform:translateY(0);}
+    h1{font-size:3rem;text-shadow:0 0 10px,#00fff7,0 0 30px,#00fff7;margin-bottom:20px;}
+    p{max-width:600px;text-align:center;color:#a0f0f8;margin-bottom:20px;}
+
+    header{min-height:100vh;background:radial-gradient(circle,#111 0%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;}
+    header h1{font-family:'Anton',sans-serif;font-size:4em;background:linear-gradient(to right,#ff004f,#00d4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:fadeInDown 1.2s ease-out forwards;}
+    header p{font-size:1.4em;color:#aaa;opacity:0;animation:fadeInUp 1.5s ease-out forwards;animation-delay:0.5s;}
+
+    @keyframes fadeInDown{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+    @keyframes fadeInUp{from{transform:translateY(50px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+    canvas#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;}
+
+    #cube-container{perspective:1000px;margin-top:30px;z-index:2;}
+    .cube{width:200px;height:200px;position:relative;transform-style:preserve-3d;animation:rotateCube 20s infinite linear;}
+    .cube div{position:absolute;width:200px;height:200px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#00fff7;backdrop-filter:blur(6px);transition:transform .4s;}
+    .cube div:hover{transform:scale(1.05);cursor:pointer;}
+    .front{transform:rotateY(0deg) translateZ(100px);} .back{transform:rotateY(180deg) translateZ(100px);} .right{transform:rotateY(90deg) translateZ(100px);} .left{transform:rotateY(-90deg) translateZ(100px);} .top{transform:rotateX(90deg) translateZ(100px);} .bottom{transform:rotateX(-90deg) translateZ(100px);}
+    @keyframes rotateCube{from{transform:rotateX(0) rotateY(0);}to{transform:rotateX(360deg) rotateY(360deg);}}
+    #cube-details{margin-top:30px;padding:20px;background:rgba(255,255,255,0.05);border-radius:10px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 0 10px rgba(0,255,255,0.2);max-width:600px;text-align:center;display:none;}
+
+    .social-icons {
+      position: fixed;
+      top: 50px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 1000;
+      transition: opacity 0.5s ease;
+    }
+
+    .social {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #111, #000);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00fff7;
+      font-size: 1.5em;
+      box-shadow: 0 0 15px #00fff7;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: translateY(-60px);
+      animation: dropDown 0.8s forwards;
+    }
+
+    .social:nth-child(1) { animation-delay: 0.4s; }
+    .social:nth-child(2) { animation-delay: 0.7s; }
+    .social:nth-child(3) { animation-delay: 1s; }
+
+    @keyframes dropDown {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .social:hover {
+      transform: scale(1.2) rotate(10deg);
+      box-shadow: 0 0 30px #00fff7;
+    }
+
+    .social.ig:hover { color: #e1306c; box-shadow: 0 0 25px #e1306c; }
+    .social.tw:hover { color: #1da1f2; box-shadow: 0 0 25px #1da1f2; }
+    .social.gh:hover { color: #ccc; box-shadow: 0 0 25px #ccc; }
+    .hide-social { opacity: 0 !important; pointer-events: none; }
+
+    /* Portfolio section */
+    #portfolio {
+      padding: 80px 20px;
+      background: #000;
+      color: #00fff7;
+      text-align: center;
+    }
+    #portfolio h1 {
+      font-size: 3rem;
+      text-shadow: 0 0 20px #00fff7;
+      margin-bottom: 40px;
+    }
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 40px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 0 15px #00fff722;
+      backdrop-filter: blur(8px);
+      transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(60px);
+      transition: transform 0.6s ease, box-shadow 0.3s ease, opacity 1s ease;
+      opacity: 0;
+    }
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card:hover {
+      transform: perspective(1000px) rotateX(5deg) rotateY(-5deg) scale(1.04);
+      box-shadow: 0 0 25px #00fff7aa;
+    }
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 0 10px #00fff733;
+    }
+    .card h3 {
+      font-size: 1.4em;
+      margin-bottom: 10px;
+    }
+    .card p {
+      font-size: 0.9em;
+      color: #a0f0ff;
+      margin-bottom: 15px;
+    }
+    .card a {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #00fff7;
+      color: #000;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+    .card a:hover {
+      background: #00c8e0;
+    }
+    .tech-icons {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+    }
+    .tech-icons i {
+      margin: 0 5px;
+      color: #00fff7;
+      filter: drop-shadow(0 0 3px #00fff7aa);
+    }
+
+    /* Skills section styling */
+    #skills {
+      position: relative;
+      padding: 80px 20px;
+      background: #000;
+      color: #00fff7;
+      text-align: center;
+      overflow: visible;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #skills .skills-container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      flex-wrap: wrap;
+      max-width: 1000px;
+      margin-top: 40px;
+    }
+    .skill {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #00fff7;
+      font-weight: bold;
+      user-select: none;
+    }
+    .skill svg {
+      transform: rotate(-90deg);
+      width: 150px;
+      height: 150px;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .progress-bg {
+      stroke-opacity: 0.1;
+    }
+    .skill-percent {
+      font-size: 1.5rem;
+      z-index: 2;
+      position: relative;
+    }
+    .skill-name {
+      margin-top: 100px;
+      font-size: 1.2rem;
+      z-index: 2;
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <h1>my personlay website</h1>
+    <h2>Erfan's Ultimate 3D Portfolio</h2>
+    <p>Peaceful music, neon design, smooth scroll & cool animations await you.</p>
+  </header>
+
+  <section id="sec-cube">
+    <h1>My Portfolio Cube</h1>
+    <div id="cube-container">
+      <div class="cube" id="cube">
+        <div class="front">Portfolio</div><div class="back">Contact</div><div class="right">Writings</div><div class="left">About</div><div class="top">Welcome</div><div class="bottom">Thanks</div>
+      </div>
+    </div>
+    <div id="cube-details"></div>
+  </section>
+
+  <section id="sec-about">
+    <h1>About Me</h1>
+    <p>I'm Erfan, combining storytelling with digital art and interactive web experiences.</p>
+  </section>
+
+  <section id="sec-contact">
+    <h1>Contact</h1>
+    <p>Send me an email at <a href="mailto:erfanyoonesi855@gmail.com" style="color:#00fff7;">erfanyoonesi855@gmail.com</a></p>
+  </section>
+
+  <section id="portfolio">
+    <h1>My Projects</h1>
+    <div class="card-container">
+      <div class="card">
+        <img src="data:image/jpeg;base64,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" alt="Medbot">
+        <h3>Medbot</h3>
+        <p>Online medical bot using Flask, automation, and email verification system.</p>
+        <div class="tech-icons"><i class="fab fa-python"></i><i class="fas fa-robot"></i><i class="fas fa-database"></i></div>
+        <a href="https://beautiful-kleicha-026cd0.netlify.app">View Project</a>
+      </div>
+      <div class="card">
+        <img src="https://cdn.pixabay.com/photo/2016/11/29/07/25/music-1867121_1280.jpg" alt="Ery Music">
+        <h3>Ery Music</h3>
+        <p>Stylish music platform with audio player, admin panel and mp3 upload.</p>
+        <div class="tech-icons"><i class="fab fa-html5"></i><i class="fab fa-css3-alt"></i><i class="fab fa-js"></i></div>
+        <a href="/">View Project</a>
+      </div>
+      <div class="card">
+        <img src="https://cdn.pixabay.com/photo/2017/06/29/02/18/lipstick-245.jpg" alt="Lushly">
+        <h3>Lushly</h3>
+        <p>Animated cosmetics e-shop with smooth transitions like Apple.com</p>
+        <div class="tech-icons"><i class="fab fa-react"></i><i class="fab fa-sass"></i><i class="fas fa-shopping-cart"></i></div>
+        <a href="#">View Project</a>
+      </div>
+      <div class="card">
+        <img src="https://cdn.pixabay.com/photo/2020/08/18/19/59/technology-5491459_1280.jpg" alt="Portfolio">
+        <h3>My Portfolio</h3>
+        <p>3D animated personal site with stars, music, and cube interactivity.</p>
+        <div class="tech-icons"><i class="fab fa-html5"></i><i class="fab fa-js-square"></i><i class="fas fa-cube"></i></div>
+        <a href="#">View Project</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills">
+    <h1>My Skills</h1>
+    <canvas id="skill-bg" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:0;"></canvas>
+    <div class="skills-container">
+      <div class="skill" data-percent="90" data-color="#00fff7">
+        <svg>
+          <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#00fff7" stroke-width="8" fill="none" />
+          <circle class="progress" cx="75" cy="75" r="65" stroke="#00fff7" stroke-width="8" fill="none" />
+        </svg>
+        <div class="skill-percent">0%</div>
+        <div class="skill-name">HTML</div>
+      </div>
+      <div class="skill" data-percent="85" data-color="#ff0080">
+        <svg>
+          <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#ff0080" stroke-width="8" fill="none" />
+          <circle class="progress" cx="75" cy="75" r="65" stroke="#ff0080" stroke-width="8" fill="none" />
+        </svg>
+        <div class="skill-percent">0%</div>
+        <div class="skill-name">CSS</div>
+      </div>
+      <div class="skill" data-percent="70" data-color="#00ff99">
+        <svg>
+          <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#00ff99" stroke-width="8" fill="none" />
+          <circle class="progress" cx="75" cy="75" r="65" stroke="#00ff99" stroke-width="8" fill="none" />
+        </svg>
+        <div class="skill-percent">0%</div>
+        <div class="skill-name">JavaScript</div>
+      </div>
+      <div class="skill" data-percent="93" data-color="#ffcc00">
+        <svg>
+          <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#ffcc00" stroke-width="8" fill="none" />
+          <circle class="progress" cx="75" cy="75" r="65" stroke="#ffcc00" stroke-width="8" fill="none" />
+        </svg>
+        <div class="skill-percent">0%</div>
+        <div class="skill-name">C++</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social icons -->
+  <div class="social-icons" id="social-icons">
+    <a href="https://instagram.com/ek.eryofficial" class="social ig" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://twitter.com/EYoonesi5974" class="social tw" target="_blank"><i class="fab fa-twitter"></i></a>
+    <a href="https://github.com/Adminery" class="social gh" target="_blank"><i class="fab fa-github"></i></a>
+    <a href="https://t.me/TobySlimshady" class="social te" target="_blank"><i class="fa-telegram"></i></a>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stars'), ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const stars = Array.from({length:120},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5}));
+    function drawStars(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#00fff7';
+      stars.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,2*Math.PI);
+        ctx.fill();
+        s.y += 0.3;
+        if(s.y > canvas.height) s.y = 0;
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, {threshold: 0.3});
+
+    document.querySelectorAll('section').forEach(s => observer.observe(s));
+
+    const cube = document.getElementById('cube'),
+          faces = [...cube.children],
+          detailBox = document.getElementById('cube-details');
+
+    const details = {
+      Portfolio: 'My best projects.',
+      Contact: 'Let\'s chat!',
+      Writings: 'Stories & blogs.',
+      About: 'Who I am.',
+      Welcome: 'Hello there!',
+      Thanks: 'Thank you!'
+    };
+
+    faces.forEach(f => f.addEventListener('click', () => {
+      cube.style.animation = 'none';
+      cube.offsetHeight;  // reflow to restart animation
+      cube.style.animation = 'rotateCube 20s infinite linear';
+      detailBox.innerText = details[f.textContent] || '';
+      detailBox.style.display = 'block';
+      new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_408d164a36.mp3').play();
+    }));
+
+    const socials = document.getElementById("social-icons");
+    window.addEventListener("scroll", () => {
+      if(window.scrollY > 100){
+        socials.classList.add("hide-social");
+      } else {
+        socials.classList.remove("hide-social");
+      }
+    });
+
+    const cards = document.querySelectorAll('.card');
+    const hoverSound = new Audio("https://cdn.pixabay.com/audio/2022/03/15/audio_408d164a36.mp3");
+
+    const cardObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.3 });
+
+    cards.forEach(card => {
+      cardObs.observe(card);
+      card.addEventListener('mouseenter', () => {
+        hoverSound.currentTime = 0;
+        hoverSound.play();
+      });
+    });
+
+    // Skill animation
+    function startSkillAnimation() {
+      const skills = document.querySelectorAll('#skills .skill');
+      skills.forEach(skill => {
+        const circle = skill.querySelector('.progress');
+        const percentText = skill.querySelector('.skill-percent');
+        const radius = circle.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        circle.style.strokeDasharray = circumference;
+        circle.style.strokeDashoffset = circumference;
+
+        const percent = parseInt(skill.getAttribute('data-percent'));
+        let current = 0;
+
+        const animate = () => {
+          if(current <= percent){
+            const offset = circumference - (circumference * current) / 100;
+            circle.style.strokeDashoffset = offset;
+            percentText.textContent = current + '%';
+            current++;
+            requestAnimationFrame(animate);
+          }
+        }
+        animate();
+      });
+    }
+
+    // Start skill animation when #skills visible
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting && entry.target.id === 'skills'){
+          startSkillAnimation();
+          sectionObserver.unobserve(entry.target); // Run once
+        }
+      });
+    }, {threshold: 0.3});
+    sectionObserver.observe(document.getElementById('skills'));
+  </script>
+</body>
+</html>
+<style>
+  /* Skills section styling - Enhanced */
+  #skills {
+    position: relative;
+    padding: 100px 20px;
+    background: linear-gradient(135deg, #001010, #003333);
+    color: #e0f7f7;
+    text-align: center;
+    overflow: hidden;
+    box-shadow: inset 0 0 60px #00fff7aa;
+    border-radius: 20px;
+    margin: 40px auto;
+    max-width: 1000px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #skills h1 {
+    font-size: 3rem;
+    margin-bottom: 50px;
+    text-shadow: 0 0 15px #00fff7, 0 0 30px #00fff7bb;
+    font-weight: 800;
+  }
+
+  .skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 50px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .skill {
+    position: relative;
+    width: 160px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #e0ffff;
+    font-weight: 700;
+    text-shadow: 0 0 8px #00fff7aa;
+    cursor: default;
+  }
+
+  .skill svg {
+    width: 150px;
+    height: 150px;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 0 6px #00fff7aa);
+  }
+
+  .progress-bg {
+    stroke: #004d4d;
+  }
+
+  .progress {
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s ease;
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+
+  .skill-percent {
+    position: absolute;
+    top: 60px;
+    font-size: 1.8rem;
+    color: #00fff7;
+    text-shadow: 0 0 12px #00fff7cc;
+  }
+
+  .skill-name {
+    margin-top: 10px;
+    font-size: 1.3rem;
+    color: #a0f0f8;
+    text-shadow: 0 0 8px #00fff7aa;
+  }
+</style><section id="skills">
+  <h1>My Skills</h1>
+  <canvas id="skill-bg" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:0;"></canvas>
+  <div class="skills-container">
+    <div class="skill" data-percent="90" data-color="#00fff7">
+      <svg>
+        <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#00fff7" stroke-width="8" fill="none" />
+        <circle class="progress" cx="75" cy="75" r="65" stroke="#00fff7" stroke-width="8" fill="none" />
+      </svg>
+      <div class="skill-percent">0%</div>
+      <div class="skill-name">HTML</div>
+    </div>
+    <div class="skill" data-percent="85" data-color="#ff0080">
+      <svg>
+        <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#ff0080" stroke-width="8" fill="none" />
+        <circle class="progress" cx="75" cy="75" r="65" stroke="#ff0080" stroke-width="8" fill="none" />
+      </svg>
+      <div class="skill-percent">0%</div>
+      <div class="skill-name">CSS</div>
+    </div>
+    <div class="skill" data-percent="70" data-color="#00ff99">
+      <svg>
+        <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#00ff99" stroke-width="8" fill="none" />
+        <circle class="progress" cx="75" cy="75" r="65" stroke="#00ff99" stroke-width="8" fill="none" />
+      </svg>
+      <div class="skill-percent">0%</div>
+      <div class="skill-name">JavaScript</div>
+    </div>
+    <div class="skill" data-percent="93" data-color="#ffcc00">
+      <svg>
+        <circle class="progress-bg" cx="75" cy="75" r="65" stroke="#ffcc00" stroke-width="8" fill="none" />
+        <circle class="progress" cx="75" cy="75" r="65" stroke="#ffcc00" stroke-width="8" fill="none" />
+      </svg>
+      <div class="skill-percent">0%</div>
+      <div class="skill-name">C++</div>
+    </div>
+  </div>
+</section>
